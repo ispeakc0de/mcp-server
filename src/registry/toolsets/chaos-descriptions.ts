@@ -1013,8 +1013,8 @@ spec.includeInPassiveScan opts a custom rule into passive scans. Omit it or set 
 Supports list and get for every rule. Use the rule identity as riskRuleId when filtering scanned_risk findings.`;
 
 export const descChaosRiskScan = `A chaos risk scan: an analysis run that inspects services (from a pipeline execution, a service-discovery agent, or a source code repository) and produces risk findings (scanned_risk).
-Supports full CRUD (create, get, list, update, delete) plus execute actions: 'retry' (re-run an errored scan), 'abort' (stop a running scan), 'report' (full findings report), 'report_download' (signed PDF URL), 'heatmap' (services vs risk-rules matrix), and 'submit_findings' (submit externally analysed CodeRepository findings).
-scanType is PipelineExecution, DiscoveryAgent, or CodeRepository. The matching source must be supplied on create. DiscoveryAgent is an infrastructure scan. PipelineExecution is a pipeline scan. A service-onboarding scan is chaos_onboarding trigger_risk_scan, not this create. CodeRepository scans use detectionMethod External and complete when their findings are submitted.`;
+Supports full CRUD (create, get, list, update, delete) plus execute actions: 'retry' (re-run an errored scan), 'abort' (stop a running scan), 'report' (full findings report), 'report_download' (signed PDF URL), 'heatmap' (services vs risk-rules matrix), and 'submit_findings' (submit externally analysed CodeRepository or CIRiskScan findings).
+scanType is PipelineExecution, DiscoveryAgent, CodeRepository, or CIRiskScan. The matching source must be supplied on create. DiscoveryAgent is an infrastructure scan. PipelineExecution is a pipeline scan. A service-onboarding scan is chaos_onboarding trigger_risk_scan, not this create. CodeRepository and CIRiskScan scans use detectionMethod External and complete when their findings are submitted.`;
 
 // Scanned Risk operation descriptions
 export const descListScannedRisks = `List risk findings detected by chaos risk scans. Supports filtering by severity, risk rule, validation type, target service, environment/agent, tags, time range, and free-text search.`;
@@ -1049,11 +1049,12 @@ export const descCreateRiskScan = `Create a chaos risk scan. Requires identity, 
 scanType DiscoveryAgent with source.discoveryAgent { agentIdentity, environmentIdentity } is an infrastructure scan. It moves chaos_onboarding stats.infrastructureScans.
 scanType PipelineExecution with source.pipeline { pipelineIdentity, pipelineExecutionID } is a pipeline scan. Onboarding a pipeline so it can be scanned is chaos_pipeline_onboarding, not this call.
 scanType CodeRepository uses source.codeRepository { repoURL, commitSHA, branch, provider, linkedServices }. Those scans are created with detectionMethod External and wait for submit_findings.
+scanType CIRiskScan uses the same source.codeRepository object. scope pullRequest also requires pullRequestNumber, targetBranch, and baseSHA (the merge-base of the target branch and HEAD). Tag each finding ciRange:pullRequest. detectionMethod defaults to External.
 This does not advance a chaos_onboarding service step. That scan is trigger_risk_scan.`;
-export const descSubmitRiskScanFindings = `Submit externally analysed findings for a CodeRepository risk scan and complete it. Each finding references a SourceCode risk rule; severity, category and rule name are taken from the rule. At most 100 findings per scan.`;
+export const descSubmitRiskScanFindings = `Submit externally analysed findings for a CodeRepository or CIRiskScan risk scan and complete it. Each finding references a SourceCode risk rule; severity, category and rule name are taken from the rule. At most 100 findings per scan. A CI pull request scan tags findings ciRange:pullRequest.`;
 export const descBodySubmitRiskScanFindings = `Findings payload: { findings: [{ riskRuleId, riskName, description, impact, module, evidence: [..], remediation: [..], resilienceTestingRec: [.. must name a fault from the rule ..], codeLocations: [{ file, startLine, endLine, snippet }] (1-5) }] }.`;
 export const descRiskScanFindings = `Array of findings. Each needs riskRuleId, riskName, evidence, remediation, resilienceTestingRec and 1-5 codeLocations with a verbatim snippet at the scanned commit. module is the repository-relative module path ('.' for the root).`;
-export const descRiskScanDetectionMethod = `Detection method. AI (default) for PipelineExecution and DiscoveryAgent scans; External for CodeRepository scans (default when scanType is CodeRepository).`;
+export const descRiskScanDetectionMethod = `Detection method. AI (default) for PipelineExecution and DiscoveryAgent scans; External for CodeRepository and CIRiskScan scans (the default for both).`;
 export const descUpdateRiskScan = `Update a chaos risk scan's name, description, or tags.`;
 export const descDeleteRiskScan = `Delete a chaos risk scan by its identity.`;
 export const descRetryRiskScan = `Retry an errored chaos risk scan by its identity.`;
@@ -1069,8 +1070,8 @@ export const descRiskScanIdentity = `Unique identifier (slug) for the risk scan.
 export const descRiskScanName = `Human-readable name of the risk scan.`;
 export const descRiskScanDescription = `Optional description of the risk scan.`;
 export const descRiskScanTags = `Optional list of tags for the risk scan.`;
-export const descRiskScanType = `Origin of the scan. One of: PipelineExecution, DiscoveryAgent, CodeRepository.`;
-export const descRiskScanSource = `Source object identifying what triggered the scan. Use { pipeline: { pipelineIdentity, pipelineExecutionID } } for PipelineExecution, { discoveryAgent: { agentIdentity, environmentIdentity } } for DiscoveryAgent, or { codeRepository: { repoURL (host/org/repo), commitSHA, branch, provider, linkedServices: [{ module, chaosServiceIdentity }] } } for CodeRepository. A code scan stores both branch and commitSHA. The next scan of that repo and branch diffs from that commit instead of reading the whole tree.`;
+export const descRiskScanType = `Origin of the scan. One of: PipelineExecution, DiscoveryAgent, CodeRepository, CIRiskScan.`;
+export const descRiskScanSource = `Source object identifying what triggered the scan. Use { pipeline: { pipelineIdentity, pipelineExecutionID } } for PipelineExecution, { discoveryAgent: { agentIdentity, environmentIdentity } } for DiscoveryAgent, or { codeRepository: { repoURL (host/org/repo), commitSHA, branch, provider, linkedServices: [{ module, chaosServiceIdentity }] } } for CodeRepository and CIRiskScan. A code scan stores both branch and commitSHA. The next scan of that repo and branch diffs from that commit instead of reading the whole tree. CIRiskScan with scope pullRequest also sets pullRequestNumber, targetBranch, and baseSHA.`;
 
 // Scanned Risk / Risk Scan filter field descriptions
 export const descScannedRiskSeverity = `Filter by severity. Comma-separated. Values: Critical, High, Medium, Low.`;

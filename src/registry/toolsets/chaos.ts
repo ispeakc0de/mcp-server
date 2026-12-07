@@ -6532,13 +6532,13 @@ export const chaosToolset: ToolsetDefinition = {
       scope: "project",
       scopeParams: CHAOS_SCOPE,
       identifierFields: ["identity"],
-      searchAliases: ["risk scan", "resilience risk scan", "manifest scan", "code scan", "code repository risk scan"],
+      searchAliases: ["risk scan", "resilience risk scan", "manifest scan", "code scan", "code repository risk scan", "ci risk scan"],
       listFilterFields: [
         { name: "search", description: descRiskSearch },
         { name: "sort_field", description: descRiskSortField },
         { name: "sort_ascending", description: descRiskSortAscending, type: "boolean" },
         { name: "tags", description: descRiskTags },
-        { name: "scan_type", description: descScannedRiskScanType, enum: ["PipelineExecution", "DiscoveryAgent", "CodeRepository"] },
+        { name: "scan_type", description: descScannedRiskScanType, enum: ["PipelineExecution", "DiscoveryAgent", "CodeRepository", "CIRiskScan"] },
         { name: "status", description: descRiskScanStatus, enum: ["PENDING", "COLLECTING", "ANALYSING", "REPORTING", "COMPLETED", "ERRORED", "ABORTED"] },
         { name: "pipeline_identity", description: descRiskPipelineIdentity },
         { name: "agent_identity", description: descRiskAgentIdentity },
@@ -6596,8 +6596,9 @@ export const chaosToolset: ToolsetDefinition = {
               scanType: descRiskScanType,
               source: descRiskScanSource,
             });
+            const externalScan = b.scanType === "CodeRepository" || b.scanType === "CIRiskScan";
             const detectionMethod = b.detectionMethod ?? b.detection_method
-              ?? (b.scanType === "CodeRepository" ? "External" : undefined);
+              ?? (externalScan ? "External" : undefined);
             return {
               identity: b.identity,
               name: b.name,

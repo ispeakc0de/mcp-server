@@ -807,6 +807,30 @@ describe("chaos_risk_scan create (CodeRepository)", () => {
     expect(call.body).toMatchObject({ scanType: "CodeRepository", detectionMethod: "External", source });
   });
 
+  it("defaults detectionMethod to External for CIRiskScan and keeps the pull request source", async () => {
+    const mockRequest = vi.fn().mockResolvedValue({ identity: "ci-scan-1" });
+    const client = makeClient(mockRequest);
+    const source = {
+      codeRepository: {
+        repoURL: "github.com/acme/payments",
+        commitSHA: "abc123",
+        scope: "pullRequest",
+        pullRequestNumber: "42",
+        targetBranch: "main",
+        baseSHA: "def456",
+      },
+    };
+
+    await registry.dispatch(client, "chaos_risk_scan", "create", {
+      org_id: "o",
+      project_id: "p",
+      body: { identity: "ci-scan-1", name: "CI scan", scanType: "CIRiskScan", source },
+    });
+
+    const call = mockRequest.mock.calls[0][0];
+    expect(call.body).toMatchObject({ scanType: "CIRiskScan", detectionMethod: "External", source });
+  });
+
   it("passes an explicit detectionMethod through and omits it when absent for other types", async () => {
     const mockRequest = vi.fn().mockResolvedValue({});
     const client = makeClient(mockRequest);
